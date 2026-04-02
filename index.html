@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HACKER OS PRO MAX</title>
+
+<style>
+body {
+  margin: 0;
+  background: radial-gradient(circle, #000000, #001100);
+  color: #00ff9c;
+  font-family: monospace;
+  overflow: hidden;
+}
+
+#login {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+input {
+  background: transparent;
+  border: 1px solid #00ff9c;
+  color: #00ff9c;
+  padding: 12px;
+  font-size: 16px;
+  border-radius: 5px;
+  width: 250px;
+}
+
+#terminal {
+  display: none;
+  padding: 15px;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.linea {
+  margin: 6px 0;
+}
+
+canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div id="login">
+  <h1>🔐 SECURE ACCESS</h1>
+  <input type="password" id="password" placeholder="Enter password...">
+</div>
+
+<div id="terminal"></div>
+
+<script>
+// ===== MATRIX =====
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const letras = "01アカサタナハマヤャラワ";
+const size = 14;
+const columnas = canvas.width / size;
+
+const gotas = Array(Math.floor(columnas)).fill(1);
+
+function matrix() {
+  ctx.fillStyle = "rgba(0,0,0,0.07)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#00ff9c";
+  ctx.font = size + "px monospace";
+
+  gotas.forEach((y, i) => {
+    const text = letras[Math.floor(Math.random() * letras.length)];
+    ctx.fillText(text, i * size, y * size);
+
+    if (y * size > canvas.height && Math.random() > 0.975) gotas[i] = 0;
+    gotas[i]++;
+  });
+}
+setInterval(matrix, 30);
+
+// ===== LOGIN =====
+const passwordInput = document.getElementById("password");
+const login = document.getElementById("login");
+const terminal = document.getElementById("terminal");
+
+passwordInput.addEventListener("keydown", function(e) {
+  if (e.key === "Enter") {
+    if (passwordInput.value === "1234") {
+      login.style.display = "none";
+      terminal.style.display = "block";
+      iniciarTerminal();
+    } else {
+      passwordInput.value = "";
+      passwordInput.placeholder = "ACCESS DENIED";
+    }
+  }
+});
+
+// ===== TERMINAL =====
+function iniciarTerminal() {
+  escribir("SYSTEM ONLINE...");
+  escribir("HACKER OS PRO MAX");
+  escribir("TYPE 'help'");
+  crearInput();
+}
+
+function escribir(texto) {
+  const linea = document.createElement("div");
+  linea.className = "linea";
+  linea.innerText = texto;
+  terminal.appendChild(linea);
+  terminal.scrollTop = terminal.scrollHeight;
+}
+
+function crearInput() {
+  const input = document.createElement("input");
+  input.autofocus = true;
+
+  terminal.appendChild(input);
+
+  input.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+      const comando = input.value;
+      input.remove();
+
+      escribir("> " + comando);
+      ejecutarComando(comando);
+
+      crearInput();
+    }
+  });
+}
+
+// ===== FUNCION PARA ABRIR APPS =====
+function abrirApp(urlApp, urlWeb) {
+  let iframe = document.createElement("iframe");
+  iframe.style.display = "none";
+  iframe.src = urlApp;
+  document.body.appendChild(iframe);
+
+  setTimeout(() => {
+    window.location.href = urlWeb;
+  }, 800);
+}
+
+// ===== COMANDOS =====
+function ejecutarComando(cmd) {
+  cmd = cmd.toLowerCase();
+
+  if (cmd === "help") {
+    escribir("APPS:");
+    escribir("whatsapp, facebook, instagram, youtube");
+    escribir("camera, google");
+    escribir("search [texto]");
+    escribir("note [texto], notes");
+    escribir("time, clear");
+  }
+
+  else if (cmd === "clear") {
+    terminal.innerHTML = "";
+  }
+
+  else if (cmd === "time") {
+    escribir(new Date().toLocaleTimeString());
+  }
+
+  else if (cmd === "whatsapp") {
+    escribir("OPENING WHATSAPP...");
+    abrirApp("whatsapp://send", "https://wa.me/");
+  }
+
+  else if (cmd === "facebook") {
+    escribir("OPENING FACEBOOK...");
+    abrirApp("fb://facewebmodal/f?href=https://facebook.com", "https://facebook.com");
+  }
+
+  else if (cmd === "instagram") {
+    escribir("OPENING INSTAGRAM...");
+    abrirApp("instagram://app", "https://instagram.com");
+  }
+
+  else if (cmd === "youtube") {
+    escribir("OPENING YOUTUBE...");
+    abrirApp("vnd.youtube://", "https://youtube.com");
+  }
+
+  else if (cmd === "google") {
+    window.location.href = "https://www.google.com";
+  }
+
+  else if (cmd.startsWith("search ")) {
+    let q = cmd.replace("search ", "");
+    window.location.href = "https://www.google.com/search?q=" + q;
+  }
+
+  else if (cmd === "camera") {
+    escribir("OPENING CAMERA...");
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => {
+        let video = document.createElement("video");
+        video.srcObject = stream;
+        video.autoplay = true;
+        video.style.width = "100%";
+        terminal.appendChild(video);
+      })
+      .catch(() => escribir("CAMERA BLOCKED"));
+  }
+
+  else if (cmd.startsWith("note ")) {
+    let nota = cmd.replace("note ", "");
+    let notas = JSON.parse(localStorage.getItem("notas")) || [];
+    notas.push(nota);
+    localStorage.setItem("notas", JSON.stringify(notas));
+    escribir("NOTE SAVED");
+  }
+
+  else if (cmd === "notes") {
+    let notas = JSON.parse(localStorage.getItem("notas")) || [];
+    if (notas.length === 0) {
+      escribir("NO NOTES");
+    } else {
+      notas.forEach(n => escribir("- " + n));
+    }
+  }
+
+  else {
+    escribir("UNKNOWN COMMAND");
+  }
+}
+
+// resize
+window.addEventListener("resize", () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+
+</body>
+</html>
